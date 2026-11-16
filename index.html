@@ -2,13 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<!-- Google Analytics (visitor stats for the dashboard at mediavanity-dev.github.io/dashboard) -->
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-FGFP95J3W9"></script>
+<!-- Google Analytics (visitor stats for the dashboard at mediavanity-dev.github.io/dashboard).
+     Loaded only on the GitHub Pages site, so a local copy or an app build (capacitor://, file://) sends nothing. -->
 <script>
+if(/\.github\.io$/.test(location.hostname)){
+  const s=document.createElement("script");s.async=true;s.src="https://www.googletagmanager.com/gtag/js?id=G-FGFP95J3W9";document.head.appendChild(s);
   window.dataLayer = window.dataLayer || [];
-  function gtag(){dataLayer.push(arguments);}
+  window.gtag=function(){dataLayer.push(arguments);};
   gtag("js", new Date());
   gtag("config", "G-FGFP95J3W9");
+}
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Guitar chord shapes worked out from the notes: any chord type in any position and inversion, progressions in any key with smooth voice leading, and a practice timer.">
@@ -36,7 +39,7 @@ h1{font:600 15px/1 system-ui,sans-serif;margin:0;align-self:flex-start;color:var
 #sub{color:var(--muted);text-align:center;min-height:2.8em}
 #card{background:var(--panel);border-radius:14px;padding:6px 10px;width:100%;max-width:340px}
 /* on short phones, shrink the diagram so Back and Next stay on the first screen */
-#card{max-width:max(230px,min(340px,calc((100vh - 345px) / 1.1)))}
+#card{max-width:max(230px,min(340px,calc((100vh - 345px) / 1.1)));cursor:pointer}
 @supports (height:100svh){#card{max-width:max(230px,min(340px,calc((100svh - 345px) / 1.1)))}}
 #name{font-size:clamp(32px,11vw,44px);overflow-wrap:anywhere}
 svg{display:block;width:100%;height:auto}
@@ -50,6 +53,8 @@ svg{display:block;width:100%;height:auto}
 .ol{fill:var(--ink);font:600 11px system-ui,sans-serif;text-anchor:middle;dominant-baseline:central}
 .mx{stroke:var(--muted);stroke-width:2;stroke-linecap:round}
 .fn{fill:var(--muted);font:600 14px system-ui,sans-serif;text-anchor:middle}
+.tl{fill:var(--muted);font:600 12px system-ui,sans-serif;text-anchor:middle}
+#tag b.rl{border-style:dashed}
 .seg{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
 .seg button{border:0;background:none;color:var(--muted);padding:7px 18px;font:600 14px system-ui,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
@@ -127,7 +132,7 @@ select{font:16px system-ui,sans-serif;padding:10px 8px;border-radius:8px;border:
 <div class="seg" role="group" aria-label="Fingering labels">
 <button id="bi" aria-pressed="true">Intervals</button><button id="bn" aria-pressed="false">Notes</button>
 </div>
-<div class="nav"><button id="back">Back</button><button id="next">Next chord</button></div>
+<div class="nav"><button id="back">Back</button><button id="play" aria-label="Play the chord">&#9654; Play</button><button id="next">Next chord</button></div>
 <div class="timer" role="group" aria-label="Auto-advance timer">
 <button id="tg" aria-pressed="false">Timer off</button>
 <div class="step"><button id="tm" aria-label="One second less">&minus;</button><label class="sr" for="secs">Seconds per chord</label><input id="secs" type="number" min="1" max="300" step="1" value="8" inputmode="numeric"><span>sec</span><button id="tp" aria-label="One second more">+</button></div>
@@ -142,7 +147,7 @@ select{font:16px system-ui,sans-serif;padding:10px 8px;border-radius:8px;border:
 <select id="mode"><option value="random">Random: any chord, position, inversion</option><option value="type">Walk one chord type up the neck</option><option value="prog">Progression in a key</option></select></label>
 <label id="lt" class="w hide">Chord type<select id="type"></select></label>
 <label id="lp" class="w hide">Progression<select id="prog"></select></label>
-<label id="lc" class="w hide">Your chords<input id="cust" type="text" value="ii7 V7 Imaj7 vi7" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Dm7 G7 Cmaj7  or  ii7 V7 Imaj7"><span id="cerr" role="status"></span><span class="hlp">Separate chords with spaces. Letter names play as typed (Dm7 G7/B Cmaj7). Roman numerals follow the starting key (ii7 V7 Imaj7).</span></label>
+<label id="lc" class="w hide">Your chords<input id="cust" type="text" value="ii7 V7 Imaj7 vi7" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Dm7 G7 Cmaj7  or  ii7 V7 Imaj7"><span id="cerr" role="status"></span><span class="hlp">Separate chords with spaces. Letter names play as typed (Dm7 G7/B Cmaj7). 7alt plays as 7#5#9. Roman numerals follow the starting key (ii7 V7 Imaj7).</span></label>
 <label id="lk" class="hide">Starting key<select id="key"></select></label>
 <label id="le" class="hide">Passes per key<select id="every"><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="8">8</option></select></label>
 <label id="lm" class="w hide">Modulate after each key's passes
@@ -174,9 +179,21 @@ select{font:16px system-ui,sans-serif;padding:10px 8px;border-radius:8px;border:
 <label class="chk"><input type="checkbox" id="adj">Adjacent strings only</label>
 <label class="chk"><input type="checkbox" id="shell">Shell voicings only</label>
 <label class="chk"><input type="checkbox" id="snd">Beep when timer advances</label>
+<label class="chk"><input type="checkbox" id="auto">Play each new chord</label>
+<label class="chk"><input type="checkbox" id="lefty">Left-handed</label>
+<label>Tuning<select id="tun">
+<option value="std">Standard (EADGBE)</option>
+<option value="dropd">Drop D (DADGBE)</option>
+<option value="ddropd">Double drop D (DADGBD)</option>
+<option value="dadgad">DADGAD</option>
+<option value="openg">Open G (DGDGBD)</option>
+<option value="opend">Open D (DADF#AD)</option>
+<option value="opene">Open E (EBEG#BE)</option>
+<option value="openc">Open C (CGCGCE)</option>
+</select></label>
 <label>Chord spelling<select id="acc"><option value="auto">Auto, by key</option><option value="flat">Flats (Db, Eb)</option><option value="sharp">Sharps (C#, D#)</option></select></label>
 </div>
-<div id="hint">Space or &rarr; next &middot; &larr; back &middot; T timer</div>
+<div id="hint">Space or &rarr; next &middot; &larr; back &middot; P play &middot; T timer</div>
 </main>
 <div id="about" class="ov" role="dialog" aria-modal="true" aria-labelledby="ab-t" hidden>
 <div class="panel" tabindex="-1">
@@ -190,9 +207,12 @@ select{font:16px system-ui,sans-serif;padding:10px 8px;border-radius:8px;border:
 <section><h3>Hand positions and passing chords</h3><p>In a progression the app plans every shape in a pass together, so your hand moves as little as possible. It favours shapes that keep fingers in place, share notes with the previous chord and move the bass in small steps. The Passing and secondary chords setting is off by default. Turn it on to add a V7 of the next chord (secondary dominants), a full ii-V into it, diminished chords between chords a whole step apart, tritone substitutions or chromatic approach chords. Inserted chords have dashed outlines and are labelled as passing chords. Jazz mix uses secondary dominants, passing diminished chords and tritone substitutions on alternate chord changes. The app plays chord shapes, so single passing notes are not added.</p></section>
 <section><h3>Your own progression</h3><p>Choose Custom progression, then type chords separated by spaces. Chord names such as Dm7 G7 Cmaj7 or G7/B play exactly as typed. Roman numerals such as ii7 V7 Imaj7 follow the starting key. Lowercase numerals are minor, and a b or # in front shifts a numeral. You can end a chord with anything the app knows, for example 7b9, maj9, m11, 13#11, sus4 or 5. A slash bass must be a note of the chord. Modulation still moves your chords to new keys.</p></section>
 <section><h3>Timer</h3><p>Turn the timer on to move to the next chord automatically after the number of seconds you set. Tick Beep when timer advances to hear a short tone each time. The screen stays awake while it runs where the browser allows it. Pressing Next or Back restarts the countdown.</p></section>
-<section><h3>Filters</h3><p>Strings limits how many strings are played. Bass note limits shapes to root position or inversions. Adjacent strings only removes shapes that skip a string. Shell voicings only keeps shapes made of just the root, third and seventh. If no shape fits your filters, the app shows any shape for that chord instead. Chord spelling sets sharps or flats for chord and note names. Auto spells each chord from its place in its key, so the bIII of G is Bb, not A#.</p></section>
+<section><h3>Filters</h3><p>Strings limits how many strings are played. Bass note limits shapes to root position or inversions. Adjacent strings only removes shapes that skip a string. Shell voicings only keeps shapes made of just the root, third and seventh. If no shape fits your filters, the app shows any shape for that chord instead. Chord spelling sets sharps or flats for chord and note names. Auto spells each chord from its place in its key, so the bIII of G is Bb, not A#, and the vii° of F# is E#dim. Passing and substituted chords use the plainer name.</p></section>
 <section><h3>Shell voicings</h3><p>A shell voicing plays only the root, the third (or fourth in a sus chord) and the seventh, and leaves out the fifth. Jazz players use them to state a chord with three notes and leave room for a melody. These shapes carry a Shell voicing badge under the chord name. They exist for chords where those three notes are enough, such as 7, maj7, m7, m(maj7) and 7sus4. For 6 and m6 chords the sixth takes the place of the seventh.</p></section>
-<section><h3>Keyboard</h3><p><kbd>Space</kbd> or <kbd>&rarr;</kbd> next chord, <kbd>&larr;</kbd> back, <kbd>T</kbd> timer on or off, <kbd>Esc</kbd> closes this window. On a phone, swipe the diagram left or right for next and back.</p></section>
+<section><h3>Rootless voicings</h3><p>Some shapes leave out the root and carry a Rootless voicing badge. Jazz pianists and guitarists use them when a bass player covers the root, for example 3 5 b7 9 for a 9th chord or 3 5 b7 b9 for a 7b9. The app only keeps a rootless shape when it still holds the chord's third and seventh (or sixth) and has enough colour notes to name the chord. A shape that would just be a plain triad of another chord, such as an E minor triad called Cmaj7, is left out.</p></section>
+<section><h3>Sound</h3><p>Tap the diagram, press Play or press <kbd>P</kbd> to hear the shape strummed from the lowest string up. Tick Play each new chord to hear every chord as it appears, which works well with the timer.</p></section>
+<section><h3>Tunings and left-handed</h3><p>Tuning works out every shape again for that tuning, so drop D, DADGAD and open tunings get their own shapes and their own open strings. When the tuning is not standard, the string names show under the diagram. Left-handed mirrors the diagram so the low string is on the right.</p></section>
+<section><h3>Keyboard</h3><p><kbd>Space</kbd> or <kbd>&rarr;</kbd> next chord, <kbd>&larr;</kbd> back, <kbd>P</kbd> play, <kbd>T</kbd> timer on or off, <kbd>Esc</kbd> closes this window. On a phone, swipe the diagram left or right for next and back, or tap it to hear the chord.</p></section>
 </div>
 </div>
 <div id="allov" class="ov" role="dialog" aria-modal="true" aria-labelledby="all-t" hidden>
@@ -204,7 +224,12 @@ select{font:16px system-ui,sans-serif;padding:10px 8px;border-radius:8px;border:
 </div>
 </div>
 <script>
-const OPEN=[40,45,50,55,59,64],ROOTS=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
+// open-string MIDI notes, low string first. OPEN is the current tuning; every shape is worked out from it.
+const TUN={std:['Standard',[40,45,50,55,59,64]],dropd:['Drop D',[38,45,50,55,59,64]],ddropd:['Double drop D',[38,45,50,55,59,62]],
+  dadgad:['DADGAD',[38,45,50,55,57,62]],openg:['Open G',[38,43,50,55,59,62]],opend:['Open D',[38,45,50,54,57,62]],
+  opene:['Open E',[40,47,52,56,59,64]],openc:['Open C',[36,43,48,55,60,64]]};
+let OPEN=TUN.std[1],lefty=false;
+const ROOTS=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'];
 const SH=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'],FL=['C','Db','D','Eb','E','F','Gb','G','Ab','A','Bb','B'];
 const DUAL=['C','C#/Db','D','D#/Eb','E','F','F#/Gb','G','G#/Ab','A','A#/Bb','B'];
 let NAMES=ROOTS;const nm=pc=>NAMES[pc];
@@ -248,15 +273,30 @@ function barreOf(fr){
 function fingers(fr){const n=fr.filter(x=>x>0).length,b=barreOf(fr);return b?n-b.c+1:n;}
 // enumerate every playable voicing of a chord: span <=4 frets, <=4 fingers (barre counts as one),
 // 3+ strings with at most one skipped inner string, all required tones present, no foreign notes
+// A rootless shape is kept only when it still names the chord, as jazz rootless voicings do: it holds the
+// third and the seventh (or the sixth in a 6 chord), and it is not just a plain triad of another root.
+// Chords without a third (sus, 11, power chords) and triad-plus-colour chords always keep their root.
+const TRIADS=['0,4,7','0,3,7','0,3,6','0,4,8'];
+function rootlessOK(sem,type){
+  const labs=T[type][2].split(' ');
+  const th=labs.includes('3')?4:labs.includes('b3')?3:null;
+  const sv=labs.includes('b7')?10:labs.includes('7')?11:labs.includes('bb7')?9:labs.includes('6')?9:null;
+  if(th===null||sv===null||!sem.has(th)||!sem.has(sv))return false;
+  if(sem.size>=4)return true;
+  if(sem.size<3)return false;
+  const s=[...sem];
+  return !s.some(x=>TRIADS.includes(s.map(y=>(y-x+12)%12).sort((a,b)=>a-b).join()));
+}
 const cache={};
 function build(pc,type){
-  const key=pc+'|'+type;if(cache[key])return cache[key];
+  const key=OPEN.join()+'|'+pc+'|'+type;if(cache[key])return cache[key];
   const al=amap(type),req=T[type][3].split(' ').map(l=>LS[l]),needRoot=req.includes(0),out=[],fr=Array(6).fill(null);
   function leaf(){
     const ix=[];fr.forEach((x,i)=>{if(x!==null)ix.push(i)});const n=ix.length;
     if(n<(type==='5'?2:3))return;const lo=ix[0],hi=ix[n-1];if(hi-lo+1-n>1)return;
     const sem=new Set(ix.map(i=>(OPEN[i]+fr[i]-pc+120)%12));
     if(!req.every(x=>sem.has(x))||((needRoot||n<4)&&!sem.has(0)))return;
+    if(!sem.has(0)&&!rootlessOK(sem,type))return;
     const open=fr.includes(0);if(open&&Math.max(...fr.filter(x=>x!==null))>5)return;
     if(fingers(fr)>4)return;
     const f=fr.filter(x=>x>0),sk=[];for(let i=lo;i<=hi;i++)if(fr[i]===null)sk.push(6-i);
@@ -296,7 +336,7 @@ function analyse(v,rnIn){
   return {strs,bass,name:rn+T[v.type][0]+(bass.lab!=='R'?'/'+bass.note:''),inv:v.type==='5'?(bass.lab==='R'?'root position':'fifth in the bass'):(INV[bass.lab]||`bass is the ${bass.lab}`)};
 }
 
-const SX=i=>60+i*36,TOP=70,FH=46;
+const SX=i=>60+(lefty?5-i:i)*36,TOP=70,FH=46;
 function diag(v,labelMode,rn){
   const a=analyse(v,rn),fretted=v.frets.filter(x=>x>0),mx=fretted.length?Math.max(...fretted):0,mn=fretted.length?Math.min(...fretted):1;
   const start=mx<=5?1:mn;let g='';
@@ -307,15 +347,18 @@ function diag(v,labelMode,rn){
     if([3,5,7,9,15,17,19].includes(fn))g+=`<circle class="inl" cx="${(SX(2)+SX(3))/2}" cy="${y}" r="5.5"/>`;
     else if(fn===12)g+=`<circle class="inl" cx="${(SX(1)+SX(2))/2}" cy="${y}" r="5.5"/><circle class="inl" cx="${(SX(3)+SX(4))/2}" cy="${y}" r="5.5"/>`;
   }
-  if(start===1)g+=`<rect class="nut" x="${SX(0)-1}" y="${TOP-6}" width="${SX(5)-SX(0)+2}" height="7" rx="1.5"/>`;
+  const L=Math.min(SX(0),SX(5)),W=Math.abs(SX(5)-SX(0));
+  if(start===1)g+=`<rect class="nut" x="${L-1}" y="${TOP-6}" width="${W+2}" height="7" rx="1.5"/>`;
   for(let i=0;i<6;i++)g+=`<line class="str" x1="${SX(i)}" x2="${SX(i)}" y1="${TOP}" y2="${TOP+5*FH}" style="stroke-width:${3.2-i*.4}"/>`;
   if(start>1)g+=`<text class="fn" x="24" y="${TOP+FH/2+5}">${start}fr</text>`;
   // barre
   const br=barreOf(v.frets);
   if(br){
     const y=TOP+(br.fret-start+.5)*FH;
-    g+=`<rect class="bar" x="${SX(br.lo)-15}" y="${y-15}" width="${SX(br.hi)-SX(br.lo)+30}" height="30" rx="15"/>`;
+    g+=`<rect class="bar" x="${Math.min(SX(br.lo),SX(br.hi))-15}" y="${y-15}" width="${Math.abs(SX(br.hi)-SX(br.lo))+30}" height="30" rx="15"/>`;
   }
+  // string names under the diagram when the tuning is not standard
+  if(OPEN!==TUN.std[1])OPEN.forEach((m,i)=>{g+=`<text class="tl" x="${SX(i)}" y="${TOP+5*FH+20}">${SH[m%12]}</text>`;});
   a.strs.forEach((s,i)=>{
     if(!s)return;
     const x=SX(i),txt=labelMode==='int'?(s.lab==='R'?'1':s.lab):s.note,root=s.lab==='R'?' r':'';
@@ -374,7 +417,7 @@ A('Jazz','iii-VI-ii-V-I',[[4,'m7','iii7'],[9,'7','VI7'],[2,'m7','ii7'],[7,'7','V
 A('Jazz','Tritone substitution, ii-bII7-I',[[2,'m7','ii7'],[1,'7','bII7'],[0,'maj7','Imaj7']]);
 A('Jazz','Backdoor, iv7-bVII7-I',[[5,'m7','iv7'],[10,'7','bVII7'],[0,'maj7','Imaj7']]);
 A('Jazz','Dameron turnaround',[[0,'maj7','Imaj7'],[3,'maj7','bIIImaj7'],[8,'maj7','bVImaj7'],[1,'maj7','bIImaj7']]);
-A('Jazz','Circle progression (Autumn Leaves, major)',[[0,'maj7','Imaj7'],[5,'maj7','IVmaj7'],[11,'m7b5','viiø'],[4,'7','III7'],[9,'m7','vi7'],[2,'m7','ii7'],[7,'7','V7'],[0,'maj7','Imaj7']]);
+A('Jazz','Diatonic cycle of fifths',[[0,'maj7','Imaj7'],[5,'maj7','IVmaj7'],[11,'m7b5','viiø'],[4,'7','III7'],[9,'m7','vi7'],[2,'m7','ii7'],[7,'7','V7'],[0,'maj7','Imaj7']]);
 A('Jazz','Rhythm changes, A section',[[0,'6','I6'],[9,'7','VI7'],[2,'m7','ii7'],[7,'7','V7'],[4,'m7','iii7'],[9,'7','VI7'],[2,'m7','ii7'],[7,'7','V7'],[7,'m7','v7'],[0,'7','I7'],[5,'maj7','IVmaj7'],[5,'m6','iv6'],[0,'6','I6'],[9,'7','VI7'],[2,'m7','ii7'],[7,'7','V7'],[0,'6','I6']]);
 A('Jazz','Rhythm changes, bridge',[[4,'7','III7'],[9,'7','VI7'],[2,'7','II7'],[7,'7','V7']]);
 A('Jazz','Secondary dominants',[[0,'maj7','Imaj7'],[9,'7','V7/ii'],[2,'m7','ii7'],[2,'7','V7/V'],[7,'7','V7'],[4,'7','V7/vi'],[9,'m7','vi7'],[0,'7','V7/IV'],[5,'maj7','IVmaj7'],[7,'7','V7']]);
@@ -387,7 +430,8 @@ A('Minor','Minor line cliche',[[0,'min','i'],[0,'mmaj7','i(maj7)'],[0,'m7','i7']
 A('Minor','Minor circle of fifths',[[0,'m7','i7'],[5,'m7','iv7'],[10,'7','bVII7'],[3,'maj7','bIIImaj7'],[8,'maj7','bVImaj7'],[2,'m7b5','iiø'],[7,'7b9','V7b9'],[0,'m7','i7']],1);
 
 A('Colour and extensions','Borrowed chords (modal interchange)',[[0,'maj7','Imaj7'],[5,'m7','iv7'],[10,'7','bVII7'],[3,'maj7','bIIImaj7'],[8,'maj7','bVImaj7'],[7,'7','V7']]);
-A('Colour and extensions','Chromatic mediants',[[0,'maj','I'],[8,'maj','bVI'],[4,'maj','III'],[10,'maj','bVII']]);
+// every move, including the loop back to I, is between major chords a major third apart
+A('Colour and extensions','Chromatic mediants',[[0,'maj','I'],[8,'maj','bVI'],[0,'maj','I'],[4,'maj','III']]);
 A('Colour and extensions','Extended turnaround',[[0,'maj9','Imaj9'],[4,'m7','iii7'],[9,'7b13','VI7b13'],[2,'m11','ii11'],[1,'7#11','bII7#11'],[0,'maj13','Imaj13']]);
 A('Colour and extensions','ii-V-I, altered dominants',[[2,'m9','ii9'],[7,'7#9','V7#9'],[0,'maj7','Imaj7'],[2,'m7','ii7'],[7,'7b13','V7b13'],[0,'maj9','Imaj9']]);
 A('Colour and extensions','ii-V-I, dominant colours',[[2,'m9','ii9'],[7,'13b9','V13b9'],[0,'maj9#11','Imaj9#11']]);
@@ -421,7 +465,7 @@ A('Cycles','Dominant 7ths around the cycle of fourths',[0,5,10,3,8,1,6,11,4,9,2,
 // Chord names (Dm7, G7/B) are read as written. Roman numerals (ii7, bVII) follow the starting key.
 const norm=s=>s.replace(/[()\s]/g,'').replace(/♯/g,'#').replace(/♭/g,'b').replace(/Δ/g,'maj7').replace(/ø7?/g,'m7b5').replace(/°7/g,'dim7').replace(/°/g,'dim').replace(/[−–]/g,'-');
 const SYM={};TL.forEach(e=>{SYM[norm(e[1])]=e[0]});
-const AL={M:'',maj:'',min:'m',mi:'m','-':'m',M7:'maj7',ma7:'maj7',min7:'m7',mi7:'m7','-7':'m7',dom7:'7','+':'aug','+7':'7#5','7+':'7#5',sus:'sus4','7sus':'7sus4','9sus':'9sus4',mM7:'mmaj7','-maj7':'mmaj7',min9:'m9','-9':'m9',M9:'maj9',ma9:'maj9',min11:'m11','-11':'m11',M13:'maj13',min13:'m13','-13':'m13',add11:'add4','69':'6/9',m69:'m6/9','-6':'m6',min6:'m6',o:'dim',o7:'dim7',mb5:'dim'};
+const AL={M:'',maj:'',min:'m',mi:'m','-':'m',M7:'maj7',ma7:'maj7',min7:'m7',mi7:'m7','-7':'m7',dom7:'7','+':'aug','+7':'7#5','7+':'7#5',sus:'sus4','7sus':'7sus4','9sus':'9sus4',mM7:'mmaj7','-maj7':'mmaj7',min9:'m9','-9':'m9',M9:'maj9',ma9:'maj9',min11:'m11','-11':'m11',M13:'maj13',min13:'m13','-13':'m13',add11:'add4','69':'6/9',m69:'m6/9','-6':'m6',min6:'m6',o:'dim',o7:'dim7',mb5:'dim','7alt':'7#5#9',alt:'7#5#9'};
 const ftype=s=>SYM[Object.prototype.hasOwnProperty.call(AL,s)?AL[s]:s];
 const DEG={I:0,II:2,III:4,IV:5,V:7,VI:9,VII:11};
 const DN=['I','bII','II','bIII','III','IV','#IV','V','bVI','VI','bVII','VII'];
@@ -535,12 +579,15 @@ function setNames(k,minor){
 // and the keys of Giant Steps read B, G and Eb. The Chord spelling setting can still force flats or sharps.
 const KMAJ=['C','Db','D','Eb','E','F','F#','G','Ab','A','Bb','B'],KMIN=['C','C#','D','Eb','E','F','F#','G','G#','A','Bb','B'];
 const STEP=[0,1,1,2,2,3,3,4,5,5,6,6]; // semitones above the key centre -> letter steps (b2 b3 #4 b6 b7 by default)
-// name of pitch class pc spelled on letter li; plain name instead of a double accidental or E#, B#, Fb, Cb
-function onLetter(li,pc){
+// name of pitch class pc spelled on letter li. exact keeps the theory spelling: 1 allows E#, B#, Fb, Cb
+// (the #iv of B lydian is E#m7b5), 2 also allows double accidentals (the vii°7 of G# minor is F##dim7).
+// Otherwise those give way to the plain name, as for passing chords and tritone substitutions.
+function onLetter(li,pc,exact){
   li=(li%7+7)%7;const x=(pc-LPC[li]+12)%12,a=x>6?x-12:x,s=LET[li]+(a>0?'#'.repeat(a):'b'.repeat(-a));
+  if(exact&&Math.abs(a)<=exact)return s;
   return Math.abs(a)>1||['E#','B#','Fb','Cb'].includes(s)?(a>0?SH:FL)[pc]:s;
 }
-const rootName=(li,pc)=>val('acc')==='auto'?onLetter(li,pc):NAMES[pc];
+const rootName=(li,pc,exact)=>val('acc')==='auto'?onLetter(li,pc,exact):NAMES[pc];
 const keyName=(pc,minor)=>val('acc')==='auto'?(minor?KMIN:KMAJ)[pc]:NAMES[pc];
 // letter of a chord in a progression row: from the numeral's accidental, or from the typed letter (custom rows)
 function rowLetter(cli,off,rom,typed){
@@ -574,7 +621,11 @@ function makeSeq(k){
     const c=r[3]||0,q=r[4]===undefined?(p.m?1:0):r[4],cpc=(k+c)%12,pc=(k+r[0])%12,cn=keyName(cpc,q);
     // custom letter-name rows count letters from the starting key, other rows from their key centre
     const li=r[6]!==undefined?rowLetter(LET.indexOf(keyName(k,0)[0]),0,'',r[6]):rowLetter(LET.indexOf(cn[0]),(pc-cpc+12)%12,r[2]);
-    return {pc,type:r[1],rom:r[2],bs:r[5],key:keyName(k,p.m),centre:cn+(q?' minor':''),cpc,cmin:q?1:0,li,rn:rootName(li,pc)};
+    // theory spelling for every chord in the progression; double sharps and flats only for typed letter
+    // names and numerals without a sharp or flat in front (so the bVI of Ab is Fb, but the bII of Db is D, not Ebb)
+    // A chain of dominants is not in one key, so the cycles keep plain names (F7, not E#7).
+    const exact=p.g==='Cycles'?0:r[6]!==undefined||!/^[b#♭♯]/.test(r[2])?2:1;
+    return {pc,type:r[1],rom:r[2],bs:r[5],key:keyName(k,p.m),centre:cn+(q?' minor':''),cpc,cmin:q?1:0,li,rn:rootName(li,pc,exact)};
   }),val('emb'));
 }
 function rebuild(){
@@ -686,20 +737,53 @@ function show(){
   const a=draw(h.v,labelMode,h.rn);
   $('name').textContent=a.name;
   const pos=h.v.pos===0?'open position':`fret ${h.v.pos}`;
-  $('sub').innerHTML=[T[h.v.type][1],a.inv,h.v.fam,pos].filter(Boolean).join(' · ')+(h.note?`<br>${h.note}`:'');
+  const tn=val('tun')!=='std'?TUN[val('tun')][0]+' tuning':'';
+  $('sub').innerHTML=[T[h.v.type][1],a.inv,h.v.fam,pos,tn].filter(Boolean).join(' · ')+(h.note?`<br>${h.note}`:'');
   $('back').disabled=hp<=0;
-  if(h.v.shell){
-    const labs=[...new Set(a.strs.filter(Boolean).map(s=>s.lab))].sort((x,y)=>LS[x]-LS[y]).map(l=>l==='R'?'1':l);
-    $('tag').innerHTML=`<b>Shell voicing</b><span>${labs.join(' · ')}</span>`;
-  }else $('tag').innerHTML='';
+  const labs=[...new Set(a.strs.filter(Boolean).map(s=>s.lab))].sort((x,y)=>LS[x]-LS[y]).map(l=>l==='R'?'1':l);
+  if(h.v.shell)$('tag').innerHTML=`<b>Shell voicing</b><span>${labs.join(' · ')}</span>`;
+  else if(!labs.includes('1'))$('tag').innerHTML=`<b class="rl">Rootless voicing</b><span>${labs.join(' · ')}</span>`;
+  else $('tag').innerHTML='';
   renderStrip(h);
 }
 function next(){
   if(hp<hist.length-1)hp++;
   else{hist.push(gen());hp=hist.length-1;if(hist.length>400){hist.shift();hp--;}}
   show();if(tOn)tReset();
+  if($('auto').checked)strum();
 }
-function back(){if(hp>0){hp--;show();if(tOn)tReset();}}
+function back(){if(hp>0){hp--;show();if(tOn)tReset();if($('auto').checked)strum();}}
+
+// ---------- sound ----------
+// Each string is a plucked-string (Karplus-Strong) tone rendered once per MIDI note and cached.
+// The buffer's sample rate is chosen so the loop length is a whole number of samples at the exact
+// pitch; the browser resamples it, so every note is in tune.
+const tones={};let voices=[];
+function tone(m){
+  if(tones[m])return tones[m];
+  const f=440*Math.pow(2,(m-69)/12),N=Math.max(2,Math.round(44100/f-.5)),rate=f*(N+.5),len=Math.floor(rate*3);
+  const buf=actx.createBuffer(1,len,rate),y=buf.getChannelData(0);
+  const t60=4.2-2.6*Math.min(1,Math.max(0,(m-40)/40)),loss=Math.pow(.001,1/(f*t60));
+  // averaging two neighbouring samples one loop back gives a period of N + 1/2 samples
+  let p=0;for(let i=0;i<=N;i++){p=p*.5+(Math.random()*2-1)*.5;y[i]=p;}
+  for(let i=N+1;i<len;i++)y[i]=loss*.5*(y[i-N]+y[i-N-1]);
+  let pk=0;for(let i=0;i<len;i++)pk=Math.max(pk,Math.abs(y[i]));for(let i=0;i<len;i++)y[i]/=pk||1;
+  return tones[m]=buf;
+}
+function strum(){
+  const h=hist[hp];if(!h)return;
+  ensureAudio();if(!actx)return;
+  try{
+    const t=actx.currentTime+.02;
+    voices.forEach(v=>{try{v.g.gain.setTargetAtTime(0,t,.03);v.s.stop(t+.3);}catch(e){}});voices=[];
+    const ms=midiOf(h.v),lvl=.5/Math.sqrt(ms.length);
+    const lp=actx.createBiquadFilter();lp.type='lowpass';lp.frequency.value=4200;lp.connect(actx.destination);
+    ms.forEach((m,i)=>{
+      const s=actx.createBufferSource(),g=actx.createGain();s.buffer=tone(m);
+      g.gain.value=lvl;s.connect(g);g.connect(lp);s.start(t+i*.028);voices.push({s,g});
+    });
+  }catch(e){}
+}
 function jump(i){
   const h=hist[hp];if(!h||!h.sq||val('mode')!=='prog')return;
   seq=h.sq;curKey=h.keyPc;pass=h.pass;inKey=h.inKey;modMsg='';plan=h.plan;si=i;
@@ -757,9 +841,14 @@ $('secs').onchange=()=>setSecs(+$('secs').value);
 $('strip').onclick=e=>{const b=e.target.closest('.chip');if(b)jump(+b.dataset.i);};
 ['mode','type','prog','key','root','size','bass','mod','every','adj','shell','acc','cust','emb'].forEach(id=>$(id).onchange=()=>{rebuild();hist=hist.slice(0,hp+1);next();savePrefs();});
 $('snd').onchange=()=>{ensureAudio();savePrefs();};
+$('auto').onchange=()=>{ensureAudio();if($('auto').checked)strum();savePrefs();};
+$('play').onclick=strum;$('card').onclick=strum;
+$('lefty').onchange=()=>{lefty=$('lefty').checked;show();savePrefs();};
+// a new tuning means new shapes: start the history again so Back never shows a shape from the old tuning
+$('tun').onchange=()=>{OPEN=TUN[val('tun')][1];rebuild();hist=[];hp=-1;lastV=null;next();savePrefs();};
 $('cust').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur();}};
 // remember settings between visits
-const PREF=['mode','type','prog','key','root','size','bass','mod','every','acc','emb'],CHK=['adj','shell','snd'];
+const PREF=['mode','type','prog','key','root','size','bass','mod','every','acc','emb','tun'],CHK=['adj','shell','snd','auto','lefty'];
 function savePrefs(){
   try{
     const o={};PREF.forEach(i=>{o[i]=$(i).value});CHK.forEach(i=>{o[i]=$(i).checked});
@@ -811,9 +900,11 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowRight'||(e.key===' '&&t!=='BUTTON')){e.preventDefault();next();}
   if(e.key==='ArrowLeft')back();
   if(e.key==='t'||e.key==='T')toggleTimer();
+  if(e.key==='p'||e.key==='P')strum();
 });
 $('npl').textContent=PL.length;
 loadPrefs();
+OPEN=TUN[val('tun')][1];lefty=$('lefty').checked;
 rebuild();next();
 </script>
 
