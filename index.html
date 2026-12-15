@@ -26,7 +26,7 @@ html{-webkit-text-size-adjust:100%}
 button,select,input{touch-action:manipulation}
 button{-webkit-tap-highlight-color:transparent}
 @media (hover:none){#hint{display:none}}
-/* Layout: one centred column. Diagram card on top, then transport, timer, progression strip, settings. Teal and amber accents, as in the original. */
+/* Layout: one centered column. Diagram card on top, then transport, timer, progression strip, settings. Teal and amber accents, as in the original. */
 :root{--bg:#eef2f0;--panel:#fff;--ink:#142220;--muted:#5d6c68;--line:#9fb0ab;--accent:#0f7a63;--onaccent:#fff}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12171a;--panel:#1a2125;--ink:#e8eeec;--muted:#8a9894;--line:#4a5753;--accent:#f0b84a;--onaccent:#1a1405;color-scheme:dark}}
 :root[data-theme="dark"]{--bg:#12171a;--panel:#1a2125;--ink:#e8eeec;--muted:#8a9894;--line:#4a5753;--accent:#f0b84a;--onaccent:#1a1405;color-scheme:dark}
@@ -204,7 +204,7 @@ select{font:16px system-ui,sans-serif;padding:10px 8px;border-radius:8px;border:
 <section><h3>Intervals or notes</h3><p>Intervals label each dot by its job in the chord: 1 is the root, 3 the third, b7 the flat seventh. Notes label each dot with its letter name.</p></section>
 <section><h3>Order</h3><p>Random picks any chord, position and inversion. Walk one chord type up the neck steps through every shape of one chord from low to high. Progression in a key plays through a chord sequence in the key you choose.</p></section>
 <section><h3>Progressions and modulation</h3><p>There are <span id="npl">60</span> built-in progressions, from major, minor and modal scales to blues, jazz turnarounds and Giant Steps. Choose Custom progression to type your own. The strip under the buttons shows the whole sequence grouped by key, and you can tap any chord to jump to it. The All chords button opens a larger view of every chord in the current pass with its diagram. Progressions in the Modulating group change key by themselves. For any other progression, the Modulate setting moves to a new key after the number of passes you choose.</p></section>
-<section><h3>Hand positions and passing chords</h3><p>In a progression the app plans every shape in a pass together, so your hand moves as little as possible. It favours shapes that keep fingers in place, share notes with the previous chord and move the bass in small steps. The Passing and secondary chords setting is off by default. Turn it on to add a V7 of the next chord (secondary dominants), a full ii-V into it, diminished chords between chords a whole step apart, tritone substitutions or chromatic approach chords. Inserted chords have dashed outlines and are labelled as passing chords. Jazz mix uses secondary dominants, passing diminished chords and tritone substitutions on alternate chord changes. The app plays chord shapes, so single passing notes are not added.</p></section>
+<section><h3>Hand positions and passing chords</h3><p>In a progression the app plans every shape in a pass together, so your hand moves as little as possible. It favors shapes that keep fingers in place, share notes with the previous chord and move the bass in small steps. The Passing and secondary chords setting is off by default. Turn it on to add a V7 of the next chord (secondary dominants), a full ii-V into it, diminished chords between chords a whole step apart, tritone substitutions or chromatic approach chords. Inserted chords have dashed outlines and are labeled as passing chords. Jazz mix uses secondary dominants, passing diminished chords and tritone substitutions on alternate chord changes. The app plays chord shapes, so single passing notes are not added.</p></section>
 <section><h3>Your own progression</h3><p>Choose Custom progression, then type chords separated by spaces. Chord names such as Dm7 G7 Cmaj7 or G7/B play exactly as typed. Roman numerals such as ii7 V7 Imaj7 follow the starting key. Lowercase numerals are minor, and a b or # in front shifts a numeral. You can end a chord with anything the app knows, for example 7b9, maj9, m11, 13#11, sus4 or 5. A slash bass must be a note of the chord. Modulation still moves your chords to new keys.</p></section>
 <section><h3>Timer</h3><p>Turn the timer on to move to the next chord automatically after the number of seconds you set. Tick Beep when timer advances to hear a short tone each time. The screen stays awake while it runs where the browser allows it. Pressing Next or Back restarts the countdown.</p></section>
 <section><h3>Filters</h3><p>Strings limits how many strings are played. Bass note limits shapes to root position or inversions. Adjacent strings only removes shapes that skip a string. Shell voicings only keeps shapes made of just the root, third and seventh. If no shape fits your filters, the app shows any shape for that chord instead. Chord spelling sets sharps or flats for chord and note names. Auto spells each chord from its place in its key, so the bIII of G is Bb, not A#, and the vii° of F# is E#dim. Passing and substituted chords use the plainer name.</p></section>
@@ -341,7 +341,7 @@ function diag(v,labelMode,rn){
   const a=analyse(v,rn),fretted=v.frets.filter(x=>x>0),mx=fretted.length?Math.max(...fretted):0,mn=fretted.length?Math.min(...fretted):1;
   const start=mx<=5?1:mn;let g='';
   for(let i=0;i<=5;i++)g+=`<line class="fl" x1="${SX(0)}" x2="${SX(5)}" y1="${TOP+i*FH}" y2="${TOP+i*FH}"/>`;
-  // fret markers: single dots at 3 5 7 9 15 17 19, double at 12, centred between the strings
+  // fret markers: single dots at 3 5 7 9 15 17 19, double at 12, centered between the strings
   for(let k=0;k<5;k++){
     const fn=start+k,y=TOP+(k+.5)*FH;
     if([3,5,7,9,15,17,19].includes(fn))g+=`<circle class="inl" cx="${(SX(2)+SX(3))/2}" cy="${y}" r="5.5"/>`;
@@ -429,12 +429,12 @@ A('Minor','i-bVI-bIII-bVII',[[0,'min','i'],[8,'maj','bVI'],[3,'maj','bIII'],[10,
 A('Minor','Minor line cliche',[[0,'min','i'],[0,'mmaj7','i(maj7)'],[0,'m7','i7'],[0,'m6','i6']],1);
 A('Minor','Minor circle of fifths',[[0,'m7','i7'],[5,'m7','iv7'],[10,'7','bVII7'],[3,'maj7','bIIImaj7'],[8,'maj7','bVImaj7'],[2,'m7b5','iiø'],[7,'7b9','V7b9'],[0,'m7','i7']],1);
 
-A('Colour and extensions','Borrowed chords (modal interchange)',[[0,'maj7','Imaj7'],[5,'m7','iv7'],[10,'7','bVII7'],[3,'maj7','bIIImaj7'],[8,'maj7','bVImaj7'],[7,'7','V7']]);
+A('Color and extensions','Borrowed chords (modal interchange)',[[0,'maj7','Imaj7'],[5,'m7','iv7'],[10,'7','bVII7'],[3,'maj7','bIIImaj7'],[8,'maj7','bVImaj7'],[7,'7','V7']]);
 // every move, including the loop back to I, is between major chords a major third apart
-A('Colour and extensions','Chromatic mediants',[[0,'maj','I'],[8,'maj','bVI'],[0,'maj','I'],[4,'maj','III']]);
-A('Colour and extensions','Extended turnaround',[[0,'maj9','Imaj9'],[4,'m7','iii7'],[9,'7b13','VI7b13'],[2,'m11','ii11'],[1,'7#11','bII7#11'],[0,'maj13','Imaj13']]);
-A('Colour and extensions','ii-V-I, altered dominants',[[2,'m9','ii9'],[7,'7#9','V7#9'],[0,'maj7','Imaj7'],[2,'m7','ii7'],[7,'7b13','V7b13'],[0,'maj9','Imaj9']]);
-A('Colour and extensions','ii-V-I, dominant colours',[[2,'m9','ii9'],[7,'13b9','V13b9'],[0,'maj9#11','Imaj9#11']]);
+A('Color and extensions','Chromatic mediants',[[0,'maj','I'],[8,'maj','bVI'],[0,'maj','I'],[4,'maj','III']]);
+A('Color and extensions','Extended turnaround',[[0,'maj9','Imaj9'],[4,'m7','iii7'],[9,'7b13','VI7b13'],[2,'m11','ii11'],[1,'7#11','bII7#11'],[0,'maj13','Imaj13']]);
+A('Color and extensions','ii-V-I, altered dominants',[[2,'m9','ii9'],[7,'7#9','V7#9'],[0,'maj7','Imaj7'],[2,'m7','ii7'],[7,'7b13','V7b13'],[0,'maj9','Imaj9']]);
+A('Color and extensions','ii-V-I, dominant colors',[[2,'m9','ii9'],[7,'13b9','V13b9'],[0,'maj9#11','Imaj9#11']]);
 
 A('Modulating','Giant Steps changes (start on B for the original)',[].concat(
   K(0,0,[[0,'maj7','Imaj7']]),

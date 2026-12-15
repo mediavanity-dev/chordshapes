@@ -11,10 +11,10 @@ Guitar chord shapes worked out from the notes of each chord, one at a time. It's
 - **Sound:** tap the diagram or press Play to hear the shape strummed (a synthesised plucked string, no audio files). Optionally play every new chord.
 - **Tunings and left-handed:** standard, drop D, double drop D, DADGAD, open G, D, E and C, each with its own shapes. Left-handed mirrors the diagram.
 - **Three orders:** random, one chord type walked up the neck, or a progression in a key.
-- **60 progressions:** scales and modes, pop and rock, blues, jazz turnarounds, minor, colour chords, modulating changes such as Giant Steps, and your own typed progression (chord names or Roman numerals).
+- **60 progressions:** scales and modes, pop and rock, blues, jazz turnarounds, minor, color chords, modulating changes such as Giant Steps, and your own typed progression (chord names or Roman numerals).
 - **Voice leading:** in a progression, every shape in a pass is planned together so the hand moves as little as possible.
 - **Passing and secondary chords:** optional secondary dominants, secondary ii–Vs, passing diminished chords, tritone substitutions and chromatic approach chords.
-- **Spelling in the key:** each chord is spelled from its scale degree in its own key centre (B♭ for the ♭III of G, not A♯; E♯dim for the vii° of F♯). Passing and substituted chords use plain names. Chord spelling can force sharps or flats.
+- **Spelling in the key:** each chord is spelled from its scale degree in its own key center (B♭ for the ♭III of G, not A♯; E♯dim for the vii° of F♯). Passing and substituted chords use plain names. Chord spelling can force sharps or flats.
 - **Practice timer:** auto-advances after a set number of seconds, with an optional beep, and keeps the screen awake where the browser allows.
 - **Filters:** number of strings, root position or inversions, adjacent strings only, shell voicings only.
 
